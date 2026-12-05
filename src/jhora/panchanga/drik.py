@@ -794,38 +794,33 @@ def dhasavarga(jd, place,divisional_chart_factor=1,set_rahu_ketu_as_true_nodes=N
             positions.append([p_id, divisional_chart])
     positions = sorted(positions, key=lambda x: -1 if x[0] == 'L' else x[0])
     return positions
+# Modified 2026-12-05 (pyjhora-fixes fork): correct day/night portions for night births.
 def _upagraha_longitude_full(dob,tob,place,planet_index,upagraha_part='middle',dhasa_progression_correction=0.0):
+    """
+        Rising degree at the start ('begin') or middle of the ruling planet's 1/8 portion of the
+        day (sunrise-sunset) or night (sunset-next sunrise) that contains the birth moment.
+        Births before sunrise belong to the night that began at the PREVIOUS sunset.
+    """
     jd_utc = utils.gregorian_to_jd(Date(dob.year,dob.month,dob.day))
-    
-    # 1. Use [0] (float hours) directly from your sunrise/sunset functions
-    srise_res = sunrise(jd_utc, place)
-    sset_res = sunset(jd_utc, place)
-    
-    srise = srise_res[0]
-    sset = sset_res[0]
-
-    planet_part = const.day_rulers[vaara(utils.julian_day_number(dob, tob), place)].index(planet_index)            
+    srise = sunrise(jd_utc, place)[0]
+    sset = sunset(jd_utc, place)[0]
     tob_hrs = tob[0]+tob[1]/60.0+tob[2]/3600.0
-
-    # 2. Handle previous day/next day using JD comparison if needed, 
-    # but keep using the float hours for calculations
+    weekday = vaara(utils.julian_day_number(dob, tob), place)
     if tob_hrs < srise:
-        sset = sunset((jd_utc-1), place)[0]
-        planet_part = const.night_rulers[vaara(utils.julian_day_number(dob, tob), place)].index(planet_index)
-    if tob_hrs > sset:
-        srise = sunrise((jd_utc+1), place)[0]
-        planet_part = const.night_rulers[vaara(utils.julian_day_number(dob, tob), place)].index(planet_index)
-            
-    day_dur = abs(sset - srise)
-    one_part = day_dur/8.0
-    planet_start_time = srise + planet_part * one_part
-    
-    if upagraha_part.lower()=='middle':
-        planet_middle_time = planet_start_time + 0.5 * one_part
-        jd_kaala = swe.julday(dob.year,dob.month,dob.day,planet_middle_time)
+        # Night that started at the previous evening's sunset (hours relative to dob midnight)
+        start_hrs, end_hrs = sunset(jd_utc-1, place)[0] - 24.0, srise
+        rulers = const.night_rulers[weekday]
+    elif tob_hrs > sset:
+        start_hrs, end_hrs = sset, sunrise(jd_utc+1, place)[0] + 24.0
+        rulers = const.night_rulers[weekday]
     else:
-        jd_kaala = swe.julday(dob.year,dob.month,dob.day,planet_start_time)
-
+        start_hrs, end_hrs = srise, sset
+        rulers = const.day_rulers[weekday]
+    one_part = (end_hrs - start_hrs)/8.0
+    planet_time = start_hrs + rulers.index(planet_index) * one_part
+    if upagraha_part.lower()=='middle':
+        planet_time += 0.5 * one_part
+    jd_kaala = swe.julday(dob.year,dob.month,dob.day,0.0) + planet_time/24.0
     clong = ascendant(jd_kaala, place)
     upagraha_long = utils.norm360(clong[0]*30+clong[1] + dhasa_progression_correction)
     return upagraha_long
@@ -3019,6 +3014,11 @@ def special_ascendant(jd,place,lagna_rate_factor=1.0,dhasa_progression_correctio
     _,_,_, time_of_birth_in_hours = jd_to_gregorian(jd)
     srise = sunrise(jd, place) #V2.3.1 Get sunrise JD - as we need sun longitude at sunrise
     sun_rise_hours = srise[0]
+    # Modified 2026-12-05 (pyjhora-fixes fork): pre-sunrise births count from the previous sunrise.
+    if time_of_birth_in_hours < sun_rise_hours:
+        # Birth before sunrise belongs to the Vedic day that began at the previous sunrise
+        srise = sunrise(jd-1, place)
+        sun_rise_hours = srise[0] - 24.0
     time_diff_mins = (time_of_birth_in_hours-sun_rise_hours)*60
     from jhora.horoscope.chart import charts
     """ 
@@ -3027,7 +3027,7 @@ def special_ascendant(jd,place,lagna_rate_factor=1.0,dhasa_progression_correctio
         Since sunrise function returns JD Local at sunrise we add local time here because 
         charts will minus it to get UTC
     """
-    jd_spl_lagna = jd if special_lagna_continuity else srise[2]+place.timezone/24
+    jd_spl_lagna = jd if special_lagna_continuity else srise[2]  # sunrise()[2] is already a local JD
     pp = dhasavarga(jd_spl_lagna, place)
     sun_long = pp[const.SUN_ID][1][0]*30+pp[const.SUN_ID][1][1]
     spl_long = utils.norm360(sun_long + (time_diff_mins * lagna_rate_factor) + dhasa_progression_correction )
