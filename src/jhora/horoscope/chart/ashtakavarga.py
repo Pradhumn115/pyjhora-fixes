@@ -319,6 +319,9 @@ def sodhaya_pindas(binna_ashtaka_varga,house_to_planet_chart, rasimana_option=No
                      gives Rasimana multipliers as (7, 10, 8, 4, 10, 5, 7, 8, 9, 5, 11, 12)
                 Notice: Virgo multipler is 6 in PVR's book and is 5 in above references
     """
+    # Modified 2026-12-05 (pyjhora-fixes fork): work on a copy of the input BAV.
+    import copy
+    binna_ashtaka_varga = copy.deepcopy(binna_ashtaka_varga)  # do not modify the caller's BAV
     if rasimana_option is None:
         rasimana_multipliers = const.ashtakavarga_rasimana_multipliers
     elif rasimana_option in (
