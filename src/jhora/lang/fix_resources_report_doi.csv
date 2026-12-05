@@ -1,0 +1,8 @@
+﻿file,key / path,issue,detail,english,translation
+msg_strings_doi.txt,jala_str,DUPLICATE KEY,appears 2 times with different values,,जल<br>भरपूर बारिश | जल
+msg_strings_doi.txt,mixed_varga_kundali_str,LATIN LEFT,Latin letters still in the value,Sub-divisional Mixed Kundali (Dm X Dn),उपविभागीय मिश्रित कुंडली (Dm X Dn)
+yoga_msgs_doi.json,koota_yoga/1,NUMBERS,missing: 7,All the planets occupy the 7 signs from the 4th house.,चौथे घर दे स'त्तें चि'न्नें पर सारे ग्रहां दा कब्जा ऐ।
+yoga_msgs_doi.json,subha_yoga/1,TRUNCATED?,length 43 vs English 85 (51%),Lagna has benefics or has “subha kartari – benefics in 12th and 2nd house from Lagna.,लग्ना दे 12में ते दुए घर च लाभ जां फायदा ऐ।
+yoga_msgs_doi.json,sarpasaapa_yoga_213/1,NUMBERS,missing: 213,"213 - The 5th lord is in conjunction with Rahu, and  Saturn is in the 5th house aspected by or asssociated with the Moon.","233-5मां भगवान राहु दे कन्नै संयोजन च ऐ, ते शनि 5में घर च ऐ जेह्ड़ा चन्नै आसेआ अनुमानत ऐ जां ओह्दे कन्नै जुड़े दा ऐ।"
+yoga_msgs_doi.json,buddhimaturya_yoga/1,NUMBERS,missing: 231,"231 - If the 5th lord, being a benefic, is either aspected by another benefic or occupies a benefic sign, the above yoga is given rise to.","331-जे 5मां स्वामी, इक लाभकारी होने दे नाते, जां तां कुसै होर लाभकारी दे रूप च मन्नेआ जंदा ऐ जां कोई लाभकारी संकेत पर कब्जा करदा ऐ, तां उपर्युक्त योग गी जन्म दित्ता जंदा ऐ।"
+yoga_msgs_doi.json,mathibhramana_yoga_294/1,NUMBERS,missing: 294,"294 - The Moon and Mercury should be in a kendra, aspected by or conjoined with any other planet.","चन्नै ते बुध गी इक केंद्र च होना चाहिदा, जेह्ड़ा कुसै होर दुए ग्रह् कन्नै अनुमानत जां जुड़े दा होना चाहिदा।"
